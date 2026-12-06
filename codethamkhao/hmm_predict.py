@@ -5,7 +5,7 @@ import wave
 import numpy as np
 import pyaudio
 from pydub import AudioSegment
-import preprocessing
+import codethamkhao.preprocessing as preprocessing
 
 
 class HMMRecognition:
