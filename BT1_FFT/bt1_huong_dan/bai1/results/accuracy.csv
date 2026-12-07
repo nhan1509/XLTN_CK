@@ -1,0 +1,4 @@
+﻿n_fft,feature_dimensions,frequency_spacing_hz,train_speakers,test_speakers,correct,total,accuracy_percent
+512,512,31.25,28,14,44,70,62.857142857142854
+1024,1024,15.625,28,14,44,70,62.857142857142854
+2048,2048,7.8125,28,14,44,70,62.857142857142854

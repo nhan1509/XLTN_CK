@@ -1,0 +1,4 @@
+# Versions used for the included reproducible BT1 run (Python 3.12).
+numpy==2.3.5
+scipy==1.17.0
+matplotlib==3.10.8
