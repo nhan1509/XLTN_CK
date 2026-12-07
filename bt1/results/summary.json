@@ -184,7 +184,7 @@
   },
   "segmentation_example": "NguyenAmHuanLuyen-16k/01MDA/a.wav",
   "versions": {
-    "python": "3.12.16",
+    "python": "3.14.10",
     "numpy": "2.3.5",
     "scipy": "1.17.0",
     "matplotlib": "3.10.8"
