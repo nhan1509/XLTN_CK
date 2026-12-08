@@ -40,7 +40,9 @@ class Recording:
 
 
 def segment(signal):
-    """Detect voiced boundaries from short-time RMS and keep the middle third."""
+    """Keep the dominant continuous RMS region and its middle third."""
+    if len(signal) == 0:
+        raise ValueError("Recording is empty")
     padded = np.pad(signal, WINDOW // 2)
     frames = librosa.util.frame(padded, frame_length=WINDOW, hop_length=HOP)
     rms = np.sqrt(np.mean(frames ** 2, axis=0))
@@ -50,12 +52,11 @@ def segment(signal):
     noise = float(np.quantile(rms, 0.1))
     threshold = min(peak * 0.25, max(peak * 10 ** (-30 / 20), 3 * noise))
     active = np.flatnonzero(rms >= threshold)
-    # Prefer consecutive active frames to isolated clicks.
-    sustained = active[:-1][np.diff(active) == 1]
-    if sustained.size:
-        first, last = sustained[0], sustained[-1] + 1
-    else:
-        first, last = active[0], active[-1]
+    # Bridge at most two quiet hops within a vowel. A separated noise burst
+    # must compete with the vowel as its own region rather than extend its end.
+    regions = np.split(active, np.flatnonzero(np.diff(active) > 3) + 1)
+    dominant = max(regions, key=lambda region: float(np.sum(rms[region] ** 2)))
+    first, last = dominant[0], dominant[-1]
     start = max(0, int(first) * HOP - WINDOW // 2)
     end = min(len(signal), int(last) * HOP + WINDOW // 2)
     third = (end - start) // 3
@@ -100,6 +101,11 @@ def write_csv(path, header, rows):
         writer.writerows(rows)
 
 
+def euclidean_distances(templates, vector):
+    differences = templates - vector
+    return np.sqrt(np.sum(differences ** 2, axis=1))
+
+
 def evaluate(test, centers, output):
     output.mkdir(parents=True, exist_ok=True)
     templates = np.vstack([centers[label] for label in LABELS])
@@ -107,9 +113,7 @@ def evaluate(test, centers, output):
     matrix = np.zeros((len(LABELS), len(LABELS)), dtype=int)
     predictions = []
     for record in test:
-        # Implement Euclidean matching directly for both stages.
-        differences = templates - record.mean
-        distances = np.sqrt(np.sum(differences ** 2, axis=1))
+        distances = euclidean_distances(templates, record.mean)
         nearest = int(np.argmin(distances))
         predicted = template_labels[nearest]
         matrix[LABELS.index(record.label), LABELS.index(predicted)] += 1
@@ -224,6 +228,26 @@ def plot_segmentation(output, record):
     save_plot(fig, output / "segmentation.png")
 
 
+def plot_distance_example(output, record, basic, advanced, best_k):
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.2), sharey=True, layout="constrained")
+    for ax, centers, title in zip(
+        axes, (basic, advanced), ("Cơ bản · 1 mẫu mỗi nhãn", f"Nâng cao · {best_k} tâm mỗi nhãn"),
+    ):
+        minimum = [euclidean_distances(centers[label], record.mean).min() for label in LABELS]
+        winner = int(np.argmin(minimum))
+        colors = ["#aebdca"] * len(LABELS)
+        colors[winner] = "#117758" if LABELS[winner] == record.label else "#bd5025"
+        bars = ax.bar([f"/{label}/" for label in LABELS], minimum, color=colors)
+        ax.bar_label(bars, fmt="%.1f", padding=3, fontsize=9)
+        ax.set(title=title, xlabel=f"Nhãn dự đoán /{LABELS[winner]}/")
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", alpha=.2)
+    axes[0].set_ylabel("Khoảng cách Euclidean nhỏ nhất")
+    axes[0].set_ylim(0, max(ax.get_ylim()[1] for ax in axes) * 1.14)
+    fig.suptitle(f"{record.speaker}/{record.path.name} · nhãn thật /{record.label}/")
+    save_plot(fig, output / "distance_33MHP_o.png")
+
+
 def run(dataset, output):
     output.mkdir(parents=True, exist_ok=True)
     train = load_split(dataset / "NguyenAmHuanLuyen-16k")
@@ -273,6 +297,9 @@ def run(dataset, output):
     plot_features(output, train, basic, best_centers, best_k)
     plot_inertia(output, diagnostics)
     plot_segmentation(output, test[0])
+    example = next((record for record in test if (record.speaker, record.label) == ("33MHP", "o")), None)
+    if example is not None:
+        plot_distance_example(output, example, basic, best_centers, best_k)
 
     for stage, k, correct in rows:
         print(f"{stage:8} {str(k):>2}  {correct:>3}/{len(test)}  {100 * correct / len(test):6.2f}%")
