@@ -1,0 +1,54 @@
+{
+  "cau_hinh_chon": {
+    "dimensions": 13,
+    "states": 4,
+    "mixtures": 1
+  },
+  "nguong_phan_doan": {
+    "che_do": "bai2_continuous_rms",
+    "db_duoi_dinh": 30
+  },
+  "du_lieu": {
+    "train_nguoi": 28,
+    "train_file": 140,
+    "test_nguoi": 14,
+    "test_file": 70
+  },
+  "validation": {
+    "so_fold": 7,
+    "dung": 124,
+    "tong": 140,
+    "accuracy_pct": 88.57142857142857
+  },
+  "test": {
+    "dung": 66,
+    "tong": 70,
+    "accuracy_pct": 94.28571428571428
+  },
+  "dung_theo_nguyen_am": {
+    "/a/": 12,
+    "/e/": 13,
+    "/i/": 13,
+    "/o/": 14,
+    "/u/": 14
+  },
+  "nguyen_am_dung_nhieu_nhat": [
+    "/o/",
+    "/u/"
+  ],
+  "cap_nham_nhieu_nhat": [
+    {
+      "nhan_that": "/a/",
+      "nhan_du_doan": "/o/",
+      "so_file": 2
+    }
+  ],
+  "so_vong_em": {
+    "/a/": 12,
+    "/e/": 5,
+    "/i/": 14,
+    "/o/": 6,
+    "/u/": 8
+  },
+  "file_mau_heatmap": "32MTP/a.wav"
+}

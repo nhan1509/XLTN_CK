@@ -1,0 +1,88 @@
+Validation 7 fold theo người nói · 124/140 (88.57%)
+Bảng kết quả đủ 27 cấu hình nằm trong validation.csv.
+Tập train gồm 28 người và 140 file. Mỗi HMM học 28 file.
+Tập test gồm 14 người và 70 file
+Cấu hình chọn N_MFCC=13, nStates=4, nMixes=1
+
+Dự đoán từng file test
+Tên file                    Nhãn thật    Dự đoán  Đúng/Sai
+32MTP/a.wav                       /a/        /a/      Đúng
+32MTP/e.wav                       /e/        /e/      Đúng
+32MTP/i.wav                       /i/        /i/      Đúng
+32MTP/o.wav                       /o/        /o/      Đúng
+32MTP/u.wav                       /u/        /u/      Đúng
+33MHP/a.wav                       /a/        /a/      Đúng
+33MHP/e.wav                       /e/        /e/      Đúng
+33MHP/i.wav                       /i/        /i/      Đúng
+33MHP/o.wav                       /o/        /o/      Đúng
+33MHP/u.wav                       /u/        /u/      Đúng
+34MQP/a.wav                       /a/        /a/      Đúng
+34MQP/e.wav                       /e/        /e/      Đúng
+34MQP/i.wav                       /i/        /i/      Đúng
+34MQP/o.wav                       /o/        /o/      Đúng
+34MQP/u.wav                       /u/        /u/      Đúng
+35MMQ/a.wav                       /a/        /o/       Sai
+35MMQ/e.wav                       /e/        /e/      Đúng
+35MMQ/i.wav                       /i/        /u/       Sai
+35MMQ/o.wav                       /o/        /o/      Đúng
+35MMQ/u.wav                       /u/        /u/      Đúng
+36MAQ/a.wav                       /a/        /a/      Đúng
+36MAQ/e.wav                       /e/        /e/      Đúng
+36MAQ/i.wav                       /i/        /i/      Đúng
+36MAQ/o.wav                       /o/        /o/      Đúng
+36MAQ/u.wav                       /u/        /u/      Đúng
+37MDS/a.wav                       /a/        /a/      Đúng
+37MDS/e.wav                       /e/        /e/      Đúng
+37MDS/i.wav                       /i/        /i/      Đúng
+37MDS/o.wav                       /o/        /o/      Đúng
+37MDS/u.wav                       /u/        /u/      Đúng
+38MDS/a.wav                       /a/        /a/      Đúng
+38MDS/e.wav                       /e/        /e/      Đúng
+38MDS/i.wav                       /i/        /i/      Đúng
+38MDS/o.wav                       /o/        /o/      Đúng
+38MDS/u.wav                       /u/        /u/      Đúng
+39MTS/a.wav                       /a/        /o/       Sai
+39MTS/e.wav                       /e/        /o/       Sai
+39MTS/i.wav                       /i/        /i/      Đúng
+39MTS/o.wav                       /o/        /o/      Đúng
+39MTS/u.wav                       /u/        /u/      Đúng
+40MHS/a.wav                       /a/        /a/      Đúng
+40MHS/e.wav                       /e/        /e/      Đúng
+40MHS/i.wav                       /i/        /i/      Đúng
+40MHS/o.wav                       /o/        /o/      Đúng
+40MHS/u.wav                       /u/        /u/      Đúng
+41MVS/a.wav                       /a/        /a/      Đúng
+41MVS/e.wav                       /e/        /e/      Đúng
+41MVS/i.wav                       /i/        /i/      Đúng
+41MVS/o.wav                       /o/        /o/      Đúng
+41MVS/u.wav                       /u/        /u/      Đúng
+42FQT/a.wav                       /a/        /a/      Đúng
+42FQT/e.wav                       /e/        /e/      Đúng
+42FQT/i.wav                       /i/        /i/      Đúng
+42FQT/o.wav                       /o/        /o/      Đúng
+42FQT/u.wav                       /u/        /u/      Đúng
+43MNT/a.wav                       /a/        /a/      Đúng
+43MNT/e.wav                       /e/        /e/      Đúng
+43MNT/i.wav                       /i/        /i/      Đúng
+43MNT/o.wav                       /o/        /o/      Đúng
+43MNT/u.wav                       /u/        /u/      Đúng
+44MTT/a.wav                       /a/        /a/      Đúng
+44MTT/e.wav                       /e/        /e/      Đúng
+44MTT/i.wav                       /i/        /i/      Đúng
+44MTT/o.wav                       /o/        /o/      Đúng
+44MTT/u.wav                       /u/        /u/      Đúng
+45MDV/a.wav                       /a/        /a/      Đúng
+45MDV/e.wav                       /e/        /e/      Đúng
+45MDV/i.wav                       /i/        /i/      Đúng
+45MDV/o.wav                       /o/        /o/      Đúng
+45MDV/u.wav                       /u/        /u/      Đúng
+
+Accuracy test 66/70 (94.29%)
+Ma trận nhầm lẫn, hàng là nhãn thật và cột là dự đoán
+Thật/Dự đoán        /a/    /e/    /i/    /o/    /u/   Tổng
+/a/                  12      0      0     2!      0     14
+/e/                   0     13      0      1      0     14
+/i/                   0      0     13      0      1     14
+/o/                   0      0      0    14*      0     14
+/u/                   0      0      0      0    14*     14
+* Nhận dạng đúng nhiều nhất    ! Cặp nhầm nhiều nhất

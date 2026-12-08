@@ -1,46 +1,38 @@
 # Bài 3 — Nhận dạng nguyên âm bằng MFCC và GMM-HMM
 
-Chương trình nhận một tệp WAV chứa một nguyên âm và dự đoán `/a/`, `/e/`, `/i/`, `/o/` hoặc `/u/`.
+Bài 3 nhận diện năm nguyên âm `/a/`, `/e/`, `/i/`, `/o/`, `/u/`. Mỗi lượt huấn luyện thử đủ 27 cấu hình MFCC và GMM-HMM trước khi chọn mô hình cuối.
 
-## Chạy từ thư mục gốc của repo
+## Chạy từ thư mục gốc
 
-Dùng Python 3.12. Tập dữ liệu mặc định nằm trong `Dataset_vowels/`, với `NguyenAmHuanLuyen-16k` và `NguyenAmKiemThu-16k`. Mỗi thư mục người nói chứa đúng năm tệp `a.wav`, `e.wav`, `i.wav`, `o.wav`, `u.wav`.
+Dùng Python 3.12. Tập dữ liệu mặc định nằm trong `Dataset_vowels/`. Mỗi thư mục người nói chứa năm tệp `a.wav`, `e.wav`, `i.wav`, `o.wav`, `u.wav`.
 
 ```powershell
 python -m pip install -r "bài 3/requirements.txt"
-python "bài 3/HMM_train.py" smoke
 python "bài 3/HMM_train.py" train
 python "bài 3/HMM_train.py" predict "Dataset_vowels/NguyenAmKiemThu-16k/32MTP/a.wav"
 ```
 
-Đặt `--dataset` hoặc `--output` trước lệnh `smoke`, `train` hay `predict` để dùng đường dẫn khác. Lệnh `predict` đọc `models.npz` từ thư mục kết quả và in nhãn cùng năm điểm log-likelihood. Chế độ `smoke` huấn luyện năm mô hình với cấu hình `13/3/1`, dùng 120 file của 24 người và dự đoán 20 file của 4 người trong fold đầu.
+Chạy `HMM_train.py` trực tiếp hoặc dùng lệnh `train` đều thực hiện quy trình dưới đây. Lệnh `predict` dùng mô hình đã lưu trong thư mục kết quả. Đặt `--dataset` hoặc `--output` trước lệnh để dùng đường dẫn khác.
 
-Lệnh `train` mặc định dùng tối đa bốn tiến trình validation. Dùng `train --workers 1` để chạy tuần tự.
+## Xử lý tín hiệu
 
-## Các bước thực hiện
+Đọc WAV mono 16 kHz và tính RMS trên khung 25 ms với bước 10 ms. Dùng ngưỡng RMS theo từng file như Bài 2, chọn cụm khung có tổng bình phương RMS lớn nhất và lấy một phần ba ở giữa. Tính 13 MFCC theo từng khung với FFT 512 điểm, 40 bộ lọc Mel và `center=False`. Giữ thứ tự khung và tính thêm delta bậc 1, bậc 2 để có các chuỗi đặc trưng 13, 26 hoặc 39 chiều.
 
-1. Đổi âm thanh sang mono 16 kHz. Dùng năng lượng RMS theo khung với ngưỡng thấp hơn đỉnh 30 dB để cắt hai đầu, sau đó lấy một phần ba chính giữa. Thư mục Bài 2 chưa có mã nguồn, nên hai bước tiền xử lý được hiện thực trong `vowel_features.py` theo mô tả của đề. Hàm `mfcc_frames()` trả về ma trận `T × 13` theo thời gian. Bài 2 có thể lấy trung bình theo chiều thời gian từ chính ma trận này.
-2. Tính 13 MFCC trên khung 25 ms, bước 10 ms. Nối delta bậc 1 để được `T × 26`, và nối thêm delta bậc 2 để được `T × 39`. Chuẩn hóa theo thống kê của phần train trong mỗi lượt. Mỗi nguyên âm có một `GMMHMM` trái sang phải, với hiệp phương sai đường chéo. Khi huấn luyện, truyền độ dài của từng chuỗi để HMM giữ đúng ranh giới giữa các tệp. Khi dự đoán, chọn HMM có log-likelihood lớn nhất cho cùng chuỗi đầu vào.
-3. Dùng 28 người train và 14 người test theo bộ dữ liệu thực tế. Xáo trộn 28 mã người train với seed 42 rồi chia thành 7 fold, mỗi fold 4 người. Thử `13/26/39 × 3/4/5 × 1/2/3`, mỗi cấu hình dự đoán đủ 140 file validation qua 7 lượt. Nếu đồng hạng, ưu tiên ít thành phần Gaussian tổng cộng hơn, sau đó ít chiều MFCC hơn và ít trạng thái hơn.
-4. Huấn luyện lại cấu hình thắng trên 140 file, mỗi HMM nhận 28 file cùng nhãn. Dùng năm mô hình đó để chấm riêng 70 file test.
+## Chọn cấu hình và kiểm thử
 
-## Tệp kết quả trong `bài 3/results/`
+1. Trên tập train, chia theo người nói thành 7 fold. Với bộ dữ liệu 28 người, mỗi lượt huấn luyện 24 người và chấm 4 người còn lại.
+2. Thử `13/26/39` chiều × `3/4/5` trạng thái × `1/2/3` Gaussian mỗi trạng thái. Chọn cấu hình có số dự đoán đúng cao nhất qua các fold. Nếu đồng điểm, ưu tiên ít thành phần Gaussian tổng cộng hơn, sau đó ít chiều đặc trưng và ít trạng thái hơn.
+3. Huấn luyện lại năm HMM với cấu hình thắng trên toàn bộ 28 người. Mỗi HMM dùng 28 file của một nguyên âm. Sau đó chấm 70 file của 14 người trong thư mục test riêng.
+
+## Kết quả
+
+Trên bộ dữ liệu trong repo, cấu hình `13/4/1` đạt **124/140 (88,57%)** qua 7 fold. Sau khi huấn luyện lại trên đủ 140 file, mô hình dự đoán đúng **66/70 file test (94,29%)**. Tệp đầu ra nằm trong `bài 3/results/full_train/`.
 
 | Tệp | Nội dung |
 |---|---|
-| `smoke/validation_predictions.csv` | 20 dự đoán của cấu hình thử trên fold đầu |
-| `folds.csv`, `validation.csv` | Danh sách người theo fold và bảng 27 cấu hình, có accuracy từng fold và tổng hợp |
-| `test_predictions.csv`, `summary.json` | 70 dự đoán, nhãn thật, Đúng/Sai và năm điểm, kèm tổng hợp accuracy |
-| `confusion_matrix.csv`, `confusion_matrix.png` | Ma trận `5 × 5`. Viền xanh lá đánh dấu ô nhận dạng đúng nhiều nhất, viền cam đánh dấu cặp nhầm nhiều nhất |
-| `em_log_likelihood.csv`, `em_log_likelihood.png` | Log-likelihood theo vòng EM của năm HMM trong lần huấn luyện lại |
-| `state_posterior.png` | Xác suất hậu nghiệm theo thời gian của các trạng thái trong HMM dự đoán cho một file test mẫu |
-| `train_mfcc.npz`, `test_mfcc.npz` | Ma trận MFCC `T × 13` theo khóa `mã_người/tên_file.wav` |
-| `models.npz` | Tham số của năm mô hình, cấu hình và thống kê chuẩn hóa để dự đoán trên WAV mới |
-
-## Kết quả trên bộ dữ liệu trong repo
-
-- Fold thử với cấu hình `13/3/1` đạt `15/20` file đúng (75,00%).
-- Sau 7 fold, cấu hình `26/4/3` đứng đầu trong 27 cấu hình với `121/140` file đúng (86,43%).
-- Sau khi huấn luyện lại, chương trình chấm đúng `59/70` file test (84,29%). `/a/` được nhận dạng đúng nhiều nhất với `14/14` file.
-- Bốn cặp nhầm nhiều nhất đều có 2 file. Đó là `/e/ → /o/`, `/i/ → /u/`, `/o/ → /a/` và `/o/ → /u/`.
-- HMM `/i/` chạy đến giới hạn 60 vòng EM. Số vòng của các HMM `/a/`, `/e/`, `/o/` và `/u/` lần lượt là 41, 36, 50 và 19.
+| `folds.csv`, `validation.csv`, `validation_accuracy.png` | Danh sách người theo fold, điểm 27 cấu hình và hình so sánh |
+| `ket_qua.txt`, `summary.json`, `test_predictions.csv` | Độ chính xác và kết quả từng file test |
+| `confusion_matrix.csv`, `confusion_matrix.png` | Ma trận nhầm lẫn và các ô được tô nổi |
+| `em_log_likelihood.csv`, `em_log_likelihood.png` | Log-likelihood qua các vòng EM của năm HMM |
+| `segmentation.png`, `state_posterior.png` | Phân đoạn tín hiệu và xác suất trạng thái của file mẫu |
+| `models.npz`, `train_mfcc.npz`, `test_mfcc.npz` | Mô hình đã huấn luyện và các chuỗi MFCC |
