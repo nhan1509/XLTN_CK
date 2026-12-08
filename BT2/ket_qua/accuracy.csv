@@ -1,0 +1,6 @@
+﻿stage,k,correct,total,accuracy_pct,delta_pp_vs_basic,best_advanced
+basic,,58,70,82.8571,+0.0000,0
+advanced,2,66,70,94.2857,+11.4286,1
+advanced,3,65,70,92.8571,+10.0000,0
+advanced,4,62,70,88.5714,+5.7143,0
+advanced,5,61,70,87.1429,+4.2857,0

@@ -1,0 +1,192 @@
+{
+  "task": "BT1: mean FFT magnitude templates + Euclidean distance",
+  "counts": {
+    "train": {
+      "speakers": 28,
+      "files": 140
+    },
+    "test": {
+      "speakers": 14,
+      "files": 70
+    }
+  },
+  "labels": [
+    "a",
+    "e",
+    "i",
+    "o",
+    "u"
+  ],
+  "split": {
+    "directories": {
+      "train": "NguyenAmHuanLuyen-16k",
+      "test": "NguyenAmKiemThu-16k"
+    },
+    "speakers": {
+      "train": [
+        "01MDA",
+        "02FVA",
+        "03MAB",
+        "04MHB",
+        "05MVB",
+        "06FTB",
+        "07FTC",
+        "08MLD",
+        "09MPD",
+        "10MSD",
+        "11MVD",
+        "12FTD",
+        "14FHH",
+        "15MMH",
+        "16FTH",
+        "17MTH",
+        "18MNK",
+        "19MXK",
+        "20MVK",
+        "21MTL",
+        "22MHL",
+        "23MTL",
+        "24FTL",
+        "25MLM",
+        "27MCM",
+        "28MVN",
+        "29MHN",
+        "30FTN"
+      ],
+      "test": [
+        "32MTP",
+        "33MHP",
+        "34MQP",
+        "35MMQ",
+        "36MAQ",
+        "37MDS",
+        "38MDS",
+        "39MTS",
+        "40MHS",
+        "41MVS",
+        "42FQT",
+        "43MNT",
+        "44MTT",
+        "45MDV"
+      ]
+    },
+    "source": "supplied_dataset_directories",
+    "note": "Use the dataset train/test folders as the authoritative split, as requested by the user. Speaker and file counts are derived from those folders.",
+    "speaker_overlap": [],
+    "identical_wav_bytes_across_splits": []
+  },
+  "preprocessing": {
+    "sample_rate_hz": 16000,
+    "channels": "mono",
+    "pcm_to_float": "int16 / 32768.0",
+    "dc_removal": "subtract full-recording mean",
+    "rms_frame_samples": 400,
+    "rms_hop_samples": 160,
+    "rms_threshold": "peak RMS * 10**(-30/20)",
+    "vowel_bounds": "first active frame start through last active frame end; endpoints end-exclusive",
+    "stable_region": "middle third of detected vowel interval",
+    "frame_samples": 400,
+    "hop_samples": 160,
+    "frame_ms": 25,
+    "hop_ms": 10,
+    "frame_padding": "none; final incomplete physical frame is discarded",
+    "window": "numpy.hamming(400), symmetric",
+    "fft_lengths": [
+      512,
+      1024,
+      2048
+    ],
+    "fft_padding": "zero-padding each 400-sample window to NFFT",
+    "feature": "mean(abs(fft(windowed_frames, n=NFFT)), axis=frames), all NFFT bins",
+    "class_template": "arithmetic mean of per-file feature vectors; each speaker one vote per vowel",
+    "distance": "Euclidean over all NFFT coordinates",
+    "peak_or_rms_amplitude_normalization": false,
+    "log_transform": false,
+    "l2_feature_normalization": false,
+    "preemphasis": false,
+    "parameter_selection_on_test": false
+  },
+  "accuracy": [
+    {
+      "n_fft": 512,
+      "feature_dimensions": 512,
+      "frequency_spacing_hz": 31.25,
+      "train_speakers": 28,
+      "test_speakers": 14,
+      "correct": 44,
+      "total": 70,
+      "accuracy_percent": 62.857142857142854
+    },
+    {
+      "n_fft": 1024,
+      "feature_dimensions": 1024,
+      "frequency_spacing_hz": 15.625,
+      "train_speakers": 28,
+      "test_speakers": 14,
+      "correct": 44,
+      "total": 70,
+      "accuracy_percent": 62.857142857142854
+    },
+    {
+      "n_fft": 2048,
+      "feature_dimensions": 2048,
+      "frequency_spacing_hz": 7.8125,
+      "train_speakers": 28,
+      "test_speakers": 14,
+      "correct": 44,
+      "total": 70,
+      "accuracy_percent": 62.857142857142854
+    }
+  ],
+  "highest_observed_test_accuracy_nfft": 512,
+  "best_observed_note": "Descriptive comparison required by BT1; not hyperparameter selection validated on unseen data. Ties choose smaller NFFT for the displayed matrix.",
+  "best_observed_correct_by_vowel": {
+    "a": 7,
+    "e": 8,
+    "i": 12,
+    "o": 9,
+    "u": 8
+  },
+  "best_observed_errors_by_vowel": {
+    "a": 7,
+    "e": 6,
+    "i": 2,
+    "o": 5,
+    "u": 6
+  },
+  "best_observed_most_correct_vowels": [
+    "i"
+  ],
+  "best_observed_most_misrecognized_vowels": [
+    "a"
+  ],
+  "best_observed_most_confused_ordered_pairs": [
+    {
+      "true_label": "u",
+      "predicted_label": "i",
+      "count": 6
+    }
+  ],
+  "scatter": {
+    "split": "train",
+    "n_fft": 1024,
+    "zero_based_coordinates": [
+      32,
+      96
+    ],
+    "frequencies_hz": [
+      500,
+      1500
+    ],
+    "one_point": "one speaker-vowel file",
+    "dimension_selection": "fixed before test evaluation",
+    "display": "full range plus a display-only zoom of the same original coordinates"
+  },
+  "segmentation_example": "NguyenAmHuanLuyen-16k/01MDA/a.wav",
+  "versions": {
+    "python": "3.14.10",
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "matplotlib": "3.10.8"
+  }
+}
