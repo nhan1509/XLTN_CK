@@ -1,0 +1,2 @@
+﻿mfcc_dimension,n_states,n_mixes,correct,total,accuracy
+39,5,3,186,208,0.8942307692307693

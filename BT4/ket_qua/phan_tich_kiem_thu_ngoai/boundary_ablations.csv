@@ -1,0 +1,5 @@
+﻿set,variant,total,correct_52_classes
+mswc,extra_clip_edges,46,1
+mswc,drop_near_zero_frames,46,0
+lingua_libre,extra_clip_edges,6,3
+lingua_libre,drop_near_zero_frames,6,3

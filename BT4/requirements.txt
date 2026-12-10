@@ -1,0 +1,10 @@
+librosa==0.11.0
+numpy==2.2.6
+scikit-learn==1.7.2
+hmmlearn==0.3.3
+joblib>=1.5,<2
+matplotlib==3.10.7
+scipy>=1.15,<2
+soundfile>=0.13,<1
+threadpoolctl>=3.6,<4
+numba>=0.61,<1

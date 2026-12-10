@@ -1,0 +1,12 @@
+﻿set,variant,total,correct_52_classes,top5_52_classes,correct_subset_candidates_only
+mswc,baseline,46,0,1,13
+mswc,no_trim,46,0,0,3
+mswc,gain_matched,46,0,1,12
+mswc,remove_dc,46,0,1,14
+mswc,c0_center_diagnostic,46,0,1,16
+mswc,original_opus_float,46,0,1,13
+lingua_libre,baseline,6,4,6,5
+lingua_libre,no_trim,6,0,6,5
+lingua_libre,gain_matched,6,4,6,5
+lingua_libre,remove_dc,6,4,6,5
+lingua_libre,c0_center_diagnostic,6,4,6,5
