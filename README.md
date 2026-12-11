@@ -10,7 +10,7 @@
 
 | Họ và tên | GitHub ID |
 | --- | --- |
-| Lê Xuân Bình | [@lexuanbinh367-commits](https://github.com/lexuanbinh367-commits) |
+| Lê Xuân Bình | [@lexuanbinh367](https://github.com/lexuanbinh367) |
 | Nguyễn Văn Hợp | [@vanhop2512](https://github.com/vanhop2512) |
 | Nguyễn Hữu Nhân | [@nhan1509](https://github.com/nhan1509) |
 
