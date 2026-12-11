@@ -1,0 +1,40 @@
+{
+  "states": 5,
+  "mixtures": 3,
+  "mfcc_dimension": 39,
+  "covariance": "diag",
+  "iterations_max": 20,
+  "training_wav_before_selection": 832,
+  "validation_wav": 208,
+  "validation_correct": 175,
+  "validation_speakers": [
+    "E",
+    "J",
+    "O",
+    "T"
+  ],
+  "training_wav_refit": 1040,
+  "training_speakers_refit": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T"
+  ],
+  "official_test_run": false
+}

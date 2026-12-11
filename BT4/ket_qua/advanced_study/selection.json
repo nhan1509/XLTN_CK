@@ -1,0 +1,41 @@
+{
+  "profile": "two_svms",
+  "weights": [
+    0.25,
+    0.35,
+    0.4,
+    0,
+    0
+  ],
+  "states": 3,
+  "mixtures": 2,
+  "mfcc": 39,
+  "fit": [
+    "A",
+    "B",
+    "C",
+    "F",
+    "G",
+    "H",
+    "K",
+    "L",
+    "M",
+    "P",
+    "Q",
+    "R"
+  ],
+  "validation": [
+    "E",
+    "J",
+    "O",
+    "T"
+  ],
+  "test": [
+    "D",
+    "I",
+    "N",
+    "S"
+  ],
+  "validation_correct": 185,
+  "validation_total": 208
+}

@@ -1,0 +1,34 @@
+{
+  "fit": [
+    "A",
+    "B",
+    "C",
+    "F",
+    "G",
+    "H",
+    "K",
+    "L",
+    "M",
+    "P",
+    "Q",
+    "R"
+  ],
+  "validation": [
+    "E",
+    "J",
+    "O",
+    "T"
+  ],
+  "test": [
+    "D",
+    "I",
+    "N",
+    "S"
+  ],
+  "chosen_weight": 0.6,
+  "states": 3,
+  "mixtures": 2,
+  "iterations": 20,
+  "selection_correct": 183,
+  "selection_total": 208
+}

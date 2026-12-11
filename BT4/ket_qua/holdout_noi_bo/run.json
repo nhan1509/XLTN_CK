@@ -1,0 +1,37 @@
+{
+  "method": "fixed_config_speaker_holdout",
+  "official_test": false,
+  "frontend": "robust",
+  "states": 5,
+  "mixtures": 3,
+  "iterations_max": 20,
+  "train_speakers": [
+    "A",
+    "B",
+    "C",
+    "E",
+    "F",
+    "G",
+    "H",
+    "J",
+    "K",
+    "L",
+    "M",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "T"
+  ],
+  "test_speakers": [
+    "D",
+    "I",
+    "N",
+    "S"
+  ],
+  "training_wav": 832,
+  "fitting_sequences": 1664,
+  "test_wav": 208,
+  "correct": 128,
+  "accuracy": 0.6153846153846154
+}
