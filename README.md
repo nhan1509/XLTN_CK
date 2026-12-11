@@ -25,7 +25,7 @@ Kho mã nguồn khảo sát ba cách nhận dạng năm nguyên âm tiếng Vi�
 | [BT1](bt1/README.md) | Phổ biên độ FFT và so khớp mẫu bằng khoảng cách Euclidean | FFT gốc đạt [44/70 (62,86%)](bt1/results/accuracy.csv) cho cả ba cỡ FFT. Cấu hình chọn bằng kiểm định chéo đạt 61/70 (87,14%) trên tập kiểm thử |
 | [BT2](BT2/README.md) | MFCC 13 chiều, so khớp với mẫu trung bình hoặc các tâm K-means | [58/70 (82,86%)](BT2/ket_qua/accuracy.csv) với mẫu trung bình và 66/70 (94,29%) với K = 2 trên tập kiểm thử |
 | [BT3](b%C3%A0i%203/README.md) | Chuỗi MFCC và một GMM-HMM cho mỗi nguyên âm | Cấu hình 13 chiều, 4 trạng thái, 1 Gaussian mỗi trạng thái đạt [124/140 (88,57%)](b%C3%A0i%203/results/full_train/validation.csv) khi kiểm định chéo và [66/70 (94,29%)](b%C3%A0i%203/results/full_train/summary.json) trên tập kiểm thử |
-| [BT4](BT4/README.md) | Chuỗi MFCC 39 chiều và một GMM-HMM cho mỗi từ, có thí nghiệm kết hợp SVM | GMM-HMM cơ sở đạt [175/208 (84,13%)](BT4/ket_qua/model_selection.csv) trên tập chọn cấu hình. Bản kết hợp hai SVM đạt [146/208 (70,19%)](BT4/ket_qua/advanced_study/holdout/metrics.json) trên tập kiểm thử nội bộ |
+| [BT4](BT4/README.md) | MFCC 39 chiều, GMM-HMM và SVM | [206/260 (79,23%) trên tập kiểm thử chính thức](BT4/README.md#chạy-kiểm-thử-sau-khi-clone) với tổ hợp 5 mô hình. |
 
 ## Dữ liệu
 
@@ -36,7 +36,7 @@ BT1–BT3 dùng các tệp WAV mono 16 kHz trong [`Dataset_vowels/`](Dataset_vow
 | Huấn luyện | `NguyenAmHuanLuyen-16k` | 28 | 140 |
 | Kiểm thử | `NguyenAmKiemThu-16k` | 14 | 70 |
 
-BT4 dùng 1.040 bản ghi của 20 người nói (A–T), mỗi người đọc đủ 52 từ. [`labels.csv`](BT4/labels.csv) ánh xạ mã từ `VC001`–`VC052` với nhãn văn bản. Dữ liệu huấn luyện đặt tại `BT4/data/train/`. Có thể chép WAV vào thư mục này hoặc tải theo hướng dẫn bên dưới. Tập kiểm thử chính thức dùng thư mục WAV riêng do giảng viên cung cấp.
+BT4 dùng 1.040 bản ghi của 20 người nói (A–T), mỗi người đọc đủ 52 từ. [`labels.csv`](BT4/labels.csv) ánh xạ mã từ `VC001`–`VC052` với nhãn văn bản. Repo có dữ liệu huấn luyện ở `BT4/data/train/` và bộ kiểm thử chính thức gồm 260 WAV ở `BT4/data/test/`.
 
 ## Cài đặt và chạy
 
@@ -83,17 +83,15 @@ py -3.12 -m venv venv/bt3
 
 ### BT4 · Nhận dạng từ rời rạc bằng MFCC và GMM-HMM
 
-[`BT4/main.py`](BT4/main.py) giữ toàn bộ vùng phát âm của từ và trích 39 đặc trưng gồm MFCC, delta và delta-delta. Cấu hình cơ sở được chọn trên 208 WAV của E, J, O, T. Sau khi chọn 5 trạng thái và 3 Gaussian mỗi trạng thái, chương trình huấn luyện lại 52 HMM trên đủ 1.040 WAV. Điểm Forward dùng để nhận dạng, còn Viterbi giải mã trạng thái để minh họa.
+Dùng các lệnh sau từ thư mục gốc để chấm bộ test có sẵn bằng tổ hợp 5 mô hình đã huấn luyện.
 
 ```powershell
 py -3.11 -m venv venv/bt4
 .\venv\bt4\Scripts\python.exe -m pip install -r BT4/requirements.txt
-.\venv\bt4\Scripts\python.exe BT4/download_dataset.py
-.\venv\bt4\Scripts\python.exe BT4/main.py train
-.\venv\bt4\Scripts\python.exe BT4/main.py test --data "duong-dan-den-thu-muc-test"
+.\venv\bt4\Scripts\python.exe BT4/test_bt4.py
 ```
 
-Bỏ qua lệnh tải nếu WAV đã có trong `BT4/data/train/`. Lệnh `test` mặc định dùng `BT4/ket_qua/model.joblib` và xuất dự đoán, độ chính xác, ma trận nhầm lẫn cùng hình Viterbi vào `BT4/ket_qua/test/`.
+Chương trình xuất dự đoán từng WAV, độ chính xác, ma trận nhầm lẫn và Viterbi vào `BT4/ket_qua/test_giang_vien/`. Xem [hướng dẫn BT4](BT4/README.md) để đổi tập test, chọn GMM-HMM cơ sở hoặc huấn luyện lại.
 
 Các thí nghiệm mở rộng so sánh những cấu hình sau trên cùng 208 WAV giữ riêng của D, I, N, S. Bốn người nói này thuộc gói dữ liệu huấn luyện và được giữ riêng trong mỗi lần chạy đối chiếu.
 

@@ -1,3 +1,13 @@
 .venv/
 __pycache__/
-data/
+data/*
+!data/train/
+!data/test/
+data/train/**
+data/test/**
+!data/train/*/
+!data/test/*/
+!data/train/*/*.wav
+!data/test/*/*.wav
+ket_qua/test_giang_vien/
+ket_qua/retrained/

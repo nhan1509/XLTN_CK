@@ -1,21 +1,60 @@
 # BT4 · Nhận dạng tiếng nói rời rạc bằng MFCC và GMM-HMM
 
-Chương trình nhận dạng 52 từ/lệnh, mỗi tệp WAV chứa một từ. Bảng `labels.csv` dùng số cuối tên tệp để tra mã `VC001`–`VC052` từ TextLabels. Ví dụ `A01.wav` có nhãn **Chủ**. Dữ liệu huấn luyện gồm 20 người A–T và 1.040 WAV. Dữ liệu kiểm thử chính thức do GV phát đầu buổi thi.
+Chương trình nhận dạng 52 từ/lệnh, mỗi tệp WAV chứa một từ. Bảng `labels.csv` dùng số cuối tên tệp để tra mã `VC001`–`VC052` từ TextLabels. Ví dụ `A01.wav` có nhãn **Chủ**. Dữ liệu huấn luyện gồm 20 người A–T và 1.040 WAV. Repo đính kèm tập kiểm thử chính thức do giảng viên cung cấp.
 
 [Thư mục dữ liệu do GV cung cấp](https://drive.google.com/drive/folders/1cI1Osib9oFyVJT878WEDKrw-AWsg-YIc?usp=sharing)
 
-## Cài và chạy
+## Chạy kiểm thử sau khi clone
 
-Mở PowerShell ở thư mục `BT4` và dùng Python 3.11.
+Repo đã có WAV và mô hình được chốt. Dùng **Python 3.11**. Trên PowerShell, chạy từ thư mục gốc của repo.
 
 ```powershell
-python -m venv .venv
+cd BT4
+py -3.11 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe download_dataset.py
-.\.venv\Scripts\python.exe main.py train
+.\.venv\Scripts\python.exe test_bt4.py
 ```
 
-Trình tải kiểm tra chữ ký WAV và số byte theo danh sách Drive, đồng thời bỏ qua tệp đã tải đúng. Có thể bỏ qua bước tải nếu đã chép thư mục chính thức vào `data/train`, hoặc truyền đường dẫn khác với `main.py train --data <thư_mục>`.
+Trên Linux hoặc macOS, thay hai lệnh dùng `.\.venv\Scripts\python.exe` bằng `.venv/bin/python` và dùng `python3.11 -m venv .venv` để tạo môi trường.
+
+| Thư mục | Nội dung |
+|---|---|
+| `data/train/` | 1.040 WAV của 20 người nói A–T. |
+| `data/test/` | 260 WAV kiểm thử chính thức của U, V, X, Y, Z. |
+| `ket_qua/improved_no_leak/` | Mô hình dùng chung và tệp chốt trọng số của cấu hình cuối. |
+| `ket_qua/seed_study/` | 5 mô hình seed 42–46 và danh sách mã băm đã chốt. |
+
+Lệnh mặc định gộp điểm lớp từ năm mô hình cải tiến và đánh giá trên `data/test/`. Kết quả đã đối chiếu là **206/260 WAV đúng (79,23%)**. Mô hình được huấn luyện bằng A–T. Trước khi suy luận, chương trình đối chiếu mã người nói và kiểm tra nội dung âm thanh giải mã trùng với train.
+
+Chỉ định một bộ WAV có nhãn khác, thư mục đầu ra mới hoặc số tiến trình suy luận nếu cần.
+
+```powershell
+.\.venv\Scripts\python.exe test_bt4.py "D:\du-lieu\test" --output "ket_qua\test_giang_vien\lan_1" --jobs 2
+.\.venv\Scripts\python.exe test_bt4.py data/test --model baseline
+```
+
+Giữ nguyên hậu tố hai chữ số chỉ mã từ và mã người nói ở thư mục cha hoặc tiền tố tên WAV. Theo mặc định, mỗi lần chạy tạo thư mục riêng dưới `ket_qua/test_giang_vien/`.
+
+| Tệp xuất | Nội dung |
+|---|---|
+| `predictions.csv`, `metrics.json` | Nhãn thật, nhãn dự đoán từng WAV và độ chính xác tổng hợp. |
+| `confusion_matrix.csv`, `confusion_matrix.png` | Ma trận nhầm lẫn 52 × 52 theo mã từ. |
+| `viterbi.csv`, `viterbi.png` | Đường trạng thái tối ưu cho 5 WAV chọn ngẫu nhiên. Với ensemble, mô hình seed 42 giải mã HMM của nhãn do ensemble chọn. |
+| `bao_cao_test.json` | Số đúng theo từng người, các cặp từ nhầm nhiều nhất và danh sách WAV minh họa. |
+| `seed_metrics.json`, `accuracy_by_seed.csv`, `convergence.csv` | Thống kê theo seed và theo số mô hình đã gộp trong lần chạy ensemble. |
+
+## Huấn luyện lại
+
+Chạy từ `BT4/`. Dùng thư mục đầu ra mới trong mỗi lần huấn luyện.
+
+```powershell
+.\.venv\Scripts\python.exe main.py train --output ket_qua/retrained/baseline
+.\.venv\Scripts\python.exe improved_bt4.py train --output ket_qua/retrained/improved
+.\.venv\Scripts\python.exe bt4_seed_study.py --best ket_qua/retrained/improved train --seed-count 5 --jobs 4 --output ket_qua/retrained/seeds
+.\.venv\Scripts\python.exe bt4_seed_study.py --best ket_qua/retrained/improved test --frozen ket_qua/retrained/seeds --data data/test --output ket_qua/retrained/test
+```
+
+`improved_bt4.py train` chọn trọng số trong tập A–T. Bước huấn luyện theo seed cũng chỉ đọc `data/train/`. Nếu cần khôi phục WAV huấn luyện, chạy `download_dataset.py` để tải từ Drive và kiểm tra tệp theo manifest.
 
 ## Quy trình thực nghiệm
 
@@ -23,16 +62,6 @@ Trình tải kiểm tra chữ ký WAV và số byte theo danh sách Drive, đồ
 2. Trích 13 MFCC tĩnh, 13 delta và 13 delta-delta cho mỗi khung. Chuẩn hóa từng chiều bằng thống kê được tính trên phần huấn luyện tương ứng. Mỗi bản ghi được giữ dưới dạng chuỗi vector 39 chiều.
 3. Giữ riêng E, J, O, T làm validation, tương ứng 208 WAV. Dùng 832 WAV của 16 người còn lại để thử 9 cấu hình gồm 3, 4, 5 trạng thái và 1, 2, 3 Gaussian mỗi trạng thái. Mỗi cấu hình học một HMM trái sang phải cho mỗi từ. Khởi tạo phân bố phát xạ bằng các phân đoạn theo thời gian. Hiệp phương sai đường chéo được áp dụng cho từng thành phần Gaussian. EM chạy tối đa 20 vòng.
 4. Dự đoán bằng log-likelihood Forward lớn nhất trong 52 mô hình. Chọn theo số WAV validation đúng, ưu tiên ít trạng thái rồi ít Gaussian nếu bằng điểm. Huấn luyện lại 52 mô hình bằng cấu hình đã chọn trên đủ 1.040 WAV. Viterbi được dùng riêng để giải mã chuỗi trạng thái của mô hình dự đoán và vẽ minh họa.
-
-## Kiểm thử tại buổi thi
-
-Chép nguyên thư mục test do GV phát, giữ tên WAV có mã từ ở cuối. Dùng mô hình BT4 đã huấn luyện lại trong `ket_qua/model.joblib`.
-
-```powershell
-.\.venv\Scripts\python.exe main.py test --data "duong-dan-thu-muc-test"
-```
-
-Kết quả ghi vào `ket_qua/test`. Dùng `--output` để thay đổi thư mục. Nếu cấu trúc test có các thư mục người nói, chương trình lấy mã từ thư mục chứa WAV. Nếu tệp nằm trực tiếp trong thư mục test, chương trình lấy mã người nói từ tiền tố tên tệp. Chương trình kiểm tra mã người nói trùng với train.
 
 ## Kết quả và hình minh họa
 
@@ -44,7 +73,7 @@ Kết quả ghi vào `ket_qua/test`. Dùng `--output` để thay đổi thư m�
 | 4 | 167/208 · 80,29% | 172/208 · 82,69% | 172/208 · 82,69% |
 | 5 | 163/208 · 78,37% | 171/208 · 82,21% | **175/208 · 84,13%** |
 
-Mô hình cuối dùng 5 trạng thái và 3 Gaussian mỗi trạng thái. Bảng này dùng để chọn cấu hình, vì vậy 84,13% là kết quả validation. Accuracy trên bộ test của GV sẽ được tính khi chạy lệnh `test` với dữ liệu được phát.
+Cấu hình GMM-HMM cơ sở dùng 5 trạng thái và 3 Gaussian mỗi trạng thái. Bảng này mô tả validation của mô hình cơ sở.
 
 | Nơi lưu | Nội dung |
 |---|---|

@@ -1,0 +1,53 @@
+{
+  "profile": "both_light",
+  "weights": [
+    0.65,
+    0.175,
+    0.175
+  ],
+  "validation": [
+    [
+      "E",
+      "J",
+      "O",
+      "T"
+    ],
+    [
+      "D",
+      "I",
+      "N",
+      "S"
+    ]
+  ],
+  "validation_total": 416,
+  "validation_correct": {
+    "previous": 334,
+    "mel": 333,
+    "cepstral": 332,
+    "both": 330,
+    "both_light": 340
+  },
+  "train_speakers": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T"
+  ],
+  "model_sha256": "070cfd86befa3928828f8774ec8313f633f2759824a6b21da765284e48b36e3d"
+}

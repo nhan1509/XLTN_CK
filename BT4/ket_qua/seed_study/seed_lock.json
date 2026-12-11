@@ -1,0 +1,61 @@
+{
+  "seeds": [
+    {
+      "seed": 42,
+      "file": "seed_42.joblib",
+      "sha256": "5965b86d1de7ea82917e5f6932529d172182ba68770fc8befe6ad56268c1d64e"
+    },
+    {
+      "seed": 43,
+      "file": "seed_43.joblib",
+      "sha256": "96269956a52637e9b5935550925f60b90049174a286387477162f4c19242dd05"
+    },
+    {
+      "seed": 44,
+      "file": "seed_44.joblib",
+      "sha256": "7c9b5a32dceb07f877d132a814c933e946c7627b39cbb88aa69124c7d37e4b6e"
+    },
+    {
+      "seed": 45,
+      "file": "seed_45.joblib",
+      "sha256": "aae083ca316d8d81f09e1243701463deb9859ec45f47d897b13fd6e8f1e9e765"
+    },
+    {
+      "seed": 46,
+      "file": "seed_46.joblib",
+      "sha256": "ed87ecd21e55cf4467a95a29e29f80fc5672d591e3f5208768a66e9e2f47a4de"
+    }
+  ],
+  "profile": "both_light",
+  "weights": [
+    0.65,
+    0.175,
+    0.175
+  ],
+  "source_model_sha256": "070cfd86befa3928828f8774ec8313f633f2759824a6b21da765284e48b36e3d",
+  "train_speakers": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F",
+    "G",
+    "H",
+    "I",
+    "J",
+    "K",
+    "L",
+    "M",
+    "N",
+    "O",
+    "P",
+    "Q",
+    "R",
+    "S",
+    "T"
+  ],
+  "training_wav": 1040,
+  "aggregation": "unweighted mean of all five final class scores",
+  "decoder_seed": 42
+}
